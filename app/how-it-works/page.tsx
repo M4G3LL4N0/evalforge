@@ -1,17 +1,7 @@
-import Link from "next/link";
+import { InfoPage } from "@/components/InfoPage";
+
+export const metadata = { title: "How EvalForge works", description: "The human-reviewed EvalForge model-comparison workflow." };
 
 export default function Page() {
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-16 text-slate-200">
-      <p className="text-xs uppercase tracking-widest text-cyan-400/80">How it works</p>
-      <h1 className="mt-3 text-3xl font-semibold text-white">How it works</h1>
-      <p className="mt-4 text-slate-400 leading-relaxed">Step-by-step overview of the product flow. The homepage KISS section is the primary explainer.</p>
-      <p className="mt-6 text-xs text-slate-500">
-        Demo and sample outputs are for planning only. Not professional advice.
-      </p>
-      <Link href="/" className="mt-8 inline-block text-sm text-cyan-400 hover:text-cyan-300">
-        Back to home
-      </Link>
-    </main>
-  );
+  return <InfoPage eyebrow="How it works" title="Four steps from task context to a human decision." intro="EvalForge turns a comparison into a reviewable process. Model output is supporting analysis; the reviewer owns the final choice." sections={[{ title: "1 · Define the task", body: "Select the category, paste the original prompt and two answers, then state the rubric and reference facts." }, { title: "2 · Check the policy", body: "Add platform rules and task instructions. Explicit no-AI or no-outside-tools policies stop the request before model calls." }, { title: "3 · Compare drafts", body: "If model access is configured and permitted, evaluator, skeptic, and judge passes draft scores and reasons." }, { title: "4 · Review and decide", body: "Check evidence and disagreements, edit the explanation, and choose what to do. EvalForge does not submit work elsewhere." }]} links={[{ href: "/#console", label: "Open the evaluation form" }, { href: "/demo", label: "See an illustrative sample" }]} />;
 }

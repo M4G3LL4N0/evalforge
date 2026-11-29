@@ -1,13 +1,7 @@
-import Link from "next/link";
+import { InfoPage } from "@/components/InfoPage";
+
+export const metadata = { title: "Privacy notes — EvalForge", description: "Current data-flow notes for the EvalForge developer preview." };
 
 export default function Page() {
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-16 text-slate-300">
-      <p className="text-xs uppercase tracking-wider text-amber-400/90">Policy draft — not legal advice</p>
-      <h1 className="mt-4 text-3xl font-semibold text-white">Privacy</h1>
-      <p className="mt-6 leading-relaxed text-slate-400">We collect only what is needed to run the product. You can export or delete your data where account features exist. Nothing is published without your approval.</p>
-      <p className="mt-6 text-sm text-slate-500">Review with counsel before relying on this page.</p>
-      <Link href="/" className="mt-8 inline-block text-sm text-cyan-400 hover:text-cyan-300">Back to home</Link>
-    </main>
-  );
+  return <InfoPage eyebrow="Privacy notice draft · review with counsel" title="Know where evaluation content goes." intro="These notes describe the current developer preview and are not a complete legal privacy policy." sections={[{ title: "Before you run", body: "Text entered into the form stays in the page until you submit an evaluation." }, { title: "When you run", body: "The prompt, both responses, rubric, and task context are sent through OpenRouter to the configured model providers for processing." }, { title: "Saved history", body: "Saved evaluations are kept in local browser storage on this device. They are not synced to an EvalForge account." }, { title: "Sensitive information", body: "Do not submit confidential, personal, or restricted content unless you have permission to send it to the configured providers." }]} links={[{ href: "/docs", label: "Setup and data-use guide" }, { href: "/trust", label: "Trust and limitations" }]} notice="This preview has no user account or cloud history feature. Clearing browser site data removes locally saved evaluations." />;
 }

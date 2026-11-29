@@ -1,14 +1,7 @@
-import Link from "next/link";
-import { FounderControlStrip } from "@/components/FounderControlStrip";
+import { InfoPage } from "@/components/InfoPage";
+
+export const metadata = { title: "Trust and limitations — EvalForge", description: "Current safeguards and limits of the EvalForge preview." };
 
 export default function Page() {
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-16 text-slate-200">
-      <h1 className="text-3xl font-semibold text-white">Trust and control</h1>
-      <p className="mt-4 text-slate-400 leading-relaxed">How we handle privacy, approvals, exports, and limitations. Expand with counsel-reviewed policies.</p>
-      <FounderControlStrip className="mt-6" />
-      <p className="mt-6 text-xs text-slate-500">Expand this page with real content. Not legal advice.</p>
-      <Link href="/" className="mt-8 inline-block text-sm text-cyan-400 hover:text-cyan-300">Back to home</Link>
-    </main>
-  );
+  return <InfoPage eyebrow="Trust and control" title="A review tool should show its limits." intro="EvalForge is designed to keep the human reviewer in charge. The current preview has no account system or shared cloud history." sections={[{ title: "Policy gate", body: "Explicit instructions that prohibit AI or outside tools return a block before any model provider request." }, { title: "Manual approval", body: "Model scores are drafts. There is no auto-submit to the platform being reviewed." }, { title: "Local history", body: "Saved evaluations are stored in local browser storage on this device." }, { title: "Provider data flow", body: "Running an allowed evaluation sends the prompt, responses, rubric, and task context through OpenRouter to configured model providers." }]} links={[{ href: "/privacy", label: "Privacy notes" }, { href: "/docs", label: "Setup and data use" }]} notice="This preview is not an accuracy guarantee, compliance certification, or professional advice." />;
 }
