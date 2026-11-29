@@ -1,5 +1,5 @@
 "use client";
-const LABELS: Record<string, { title: string; sub: string }> = {
+const LABELS = {
   pricing: { title: "Plans", sub: "Compare tiers." },
   about: { title: "About", sub: "Product thesis." },
   contact: { title: "Contact", sub: "Partnerships & pilots." },
@@ -8,7 +8,7 @@ const LABELS: Record<string, { title: string; sub: string }> = {
   default: { title: "Product", sub: "Explore this surface." },
 };
 export function SubpageVisual({ variant = "default" }: { variant?: string }) {
-  const v = LABELS[variant] || LABELS.default;
+  const v = LABELS[(variant in LABELS ? variant : "default") as keyof typeof LABELS];
   return (
     <div className="mb-8 rounded-2xl border border-white/10 bg-slate-950/70 p-5">
       <p className="text-xs uppercase text-fuchsia-300">{v.title}</p>

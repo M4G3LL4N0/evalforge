@@ -182,6 +182,10 @@ export function EvalForm({
           </div>
         </FormSection>
 
+        <p className="rounded-2xl border border-amber-200/15 bg-amber-300/10 p-4 text-sm leading-6 text-amber-100">
+          When you run an allowed evaluation, the prompt, both responses, rubric, and task context are sent through OpenRouter to the configured model providers. Do not submit sensitive or restricted content. Explicit policies prohibiting AI or outside tools block the request before any provider call.
+        </p>
+
         {error ? <p className="rounded-3xl border border-rose-300/25 bg-rose-500/15 p-4 text-sm text-rose-100">{error}</p> : null}
         <div className="sticky bottom-4 z-10 rounded-[34px] border border-white/10 bg-slate-950/70 p-3 shadow-[0_24px_70px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
           <Button type="submit" disabled={loading} className="min-h-16 w-full text-base shadow-2xl shadow-pink-950/40">
