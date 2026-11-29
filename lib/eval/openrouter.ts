@@ -35,7 +35,7 @@ export async function callOpenRouter(params: {
 }): Promise<{ content: string; model: string; raw: Record<string, unknown> }> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
-    throw new Error("Missing OPENROUTER_API_KEY. Add it to .env.local and restart the server.");
+    throw new Error("Missing OPENROUTER_API_KEY. Configure it as a server-side deployment environment variable.");
   }
 
   const response = await fetch(OPENROUTER_URL, {

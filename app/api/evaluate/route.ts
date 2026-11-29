@@ -276,12 +276,6 @@ export async function POST(req: Request) {
 
   const valid = validate(body);
   if (!valid.ok) return NextResponse.json({ error: valid.error }, { status: 400 });
-  if (!process.env.OPENROUTER_API_KEY) {
-    return NextResponse.json(
-      { error: "Missing OPENROUTER_API_KEY. Add it to .env.local and restart the server." },
-      { status: 503 },
-    );
-  }
 
   const data = valid.data;
   const compliance = evaluateCompliance({
@@ -295,6 +289,19 @@ export async function POST(req: Request) {
     managedDevice: data.managedDevice,
     finalSubmissionWillBePasted: data.finalSubmissionWillBePasted,
   });
+  if (compliance.policyRisk === "red") {
+    return NextResponse.json(
+      { error: "Evaluation blocked because the supplied policy or task instructions appear to prohibit AI or outside tools. No content was sent to a model provider." },
+      { status: 403 },
+    );
+  }
+  if (!process.env.OPENROUTER_API_KEY) {
+    return NextResponse.json(
+      { error: "Live evaluation is not configured for this deployment. A project owner must add OPENROUTER_API_KEY as a server-side Vercel environment variable." },
+      { status: 503 },
+    );
+  }
+
   const models = getModelIds();
   const shared = {
     category: data.category,

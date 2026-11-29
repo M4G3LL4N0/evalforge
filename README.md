@@ -1,17 +1,17 @@
 # evalforge
 
-> Compare model answers. A person still has to approve them. Built in TypeScript on Next.js. 16 routes (/about, /api/evaluate, /contact); 1 entry point (index.html). TESTED: 1 test file.
+> EvalForge is an early developer preview for human-reviewed comparisons of AI answers. The Next.js app builds 17 routes. The model workflow requires an operator-configured `OPENROUTER_API_KEY`; evaluation inputs are sent through OpenRouter to configured model providers. `pnpm build` passes; no automated test suite is currently present.
 
 The implementation summary below is intentionally conservative. Claims from NORTHSTAR are not presented as shipped functionality.
 
 - [GitHub repository](https://github.com/M4G3LL4N0/evalforge)
-- [Project site](https://evalforge-public.vercel.app/)
+- [Project site](https://evalforge.noaerth.com/)
 
 <!-- NOAERTH_IMAGE_SLOT: evalforge/hero -->
 
 ## What it is
 
-Compare model answers. A person still has to approve them. Built in TypeScript on Next.js. 16 routes (/about, /api/evaluate, /contact); 1 entry point (index.html). TESTED: 1 test file.
+EvalForge is an early developer preview for human-reviewed comparisons of AI answers. The Next.js app builds 17 routes. The model workflow requires an operator-configured `OPENROUTER_API_KEY`; evaluation inputs are sent through OpenRouter to configured model providers. `pnpm build` passes; no automated test suite is currently present.
 
 This repository is part of the NOAERTH venture ecosystem. The current public-facing evidence identifies it as a early-stage project rather than a production-ready system.
 

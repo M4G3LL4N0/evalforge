@@ -6,7 +6,7 @@ import { ProcessFlowSection } from "@/components/ProcessFlowSection";
 import { HeroProductPanel } from "@/components/HeroProductPanel";
 import { TrustStrip } from "@/components/TrustStrip";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CategoryGuide } from "@/components/CategoryGuide";
 import { EvalForm } from "@/components/EvalForm";
 import { EvalResults } from "@/components/EvalResults";
@@ -15,24 +15,26 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { EvalResultPayload, TaskCategory } from "@/lib/eval/types";
-import { addTask, clearTasks, loadTasks, type StoredTask } from "@/lib/storage";
+import {
+  appendTask,
+  clearTasks,
+  getTasksServerSnapshot,
+  getTasksSnapshot,
+  subscribeTasks,
+
+} from "@/lib/storage";
 
 export default function Home() {
   const [category, setCategory] = useState<TaskCategory>("general_qa");
   const [result, setResult] = useState<EvalResultPayload | null>(null);
-  const [tasks, setTasks] = useState<StoredTask[]>([]);
-
-  useEffect(() => {
-    setTasks(loadTasks());
-  }, []);
+  const tasks = useSyncExternalStore(subscribeTasks, getTasksSnapshot, getTasksServerSnapshot);
 
   function saveResult(item: EvalResultPayload) {
-    setTasks(addTask(item));
+    appendTask(item);
   }
 
   function clearHistory() {
     clearTasks();
-    setTasks([]);
   }
 
   return (

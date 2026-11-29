@@ -117,14 +117,24 @@ export function averageScores(scores: EvalScores[], _category?: unknown): EvalSc
 }
 
 export function mergeScores(
-  first?: any,
-  second?: any,
+  first?: unknown,
+  second?: unknown,
   _category?: unknown
 ): { responseA: EvalScores; responseB: EvalScores } {
   const empty = averageScores([]);
 
-  const normalizeScoreSet = (value: any): { responseA: EvalScores; responseB: EvalScores } => {
-    if (value && typeof value === "object" && value.responseA && value.responseB) {
+  const isScoreSet = (value: unknown): value is { responseA: EvalScores; responseB: EvalScores } =>
+    typeof value === "object" &&
+    value !== null &&
+    "responseA" in value &&
+    "responseB" in value &&
+    Boolean((value as { responseA?: unknown }).responseA) &&
+    Boolean((value as { responseB?: unknown }).responseB);
+
+  const normalizeScoreSet = (
+    value: unknown
+  ): { responseA: EvalScores; responseB: EvalScores } => {
+    if (isScoreSet(value)) {
       return {
         responseA: value.responseA,
         responseB: value.responseB,
@@ -132,9 +142,7 @@ export function mergeScores(
     }
 
     if (Array.isArray(value)) {
-      const scoreSets = value.filter(
-        (item) => item && typeof item === "object" && item.responseA && item.responseB
-      );
+      const scoreSets = value.filter(isScoreSet);
 
       if (scoreSets.length) {
         return {
@@ -159,14 +167,20 @@ export function mergeScores(
   };
 }
 
+function flattenChecks(value: unknown, out: string[]): void {
+  if (Array.isArray(value)) {
+    for (const item of value) flattenChecks(item, out);
+    return;
+  }
+  if (typeof value === "string" && value.trim()) out.push(value);
+}
+
 export function mergeHumanChecks(...checks: unknown[]): string[] {
-  return dedupeStrings(
-    checks.flatMap((item) => {
-      if (Array.isArray(item)) return item;
-      if (typeof item === "string") return [item];
-      return [];
-    })
-  );
+  // Model output can nest arbitrarily, so flatten fully rather than one level.
+  // Only strings survive: a human check has to be something a person can act on.
+  const flattened: string[] = [];
+  for (const item of checks) flattenChecks(item, flattened);
+  return dedupeStrings(flattened);
 }
 
 function extractJsonText(text: string): string {
@@ -187,9 +201,36 @@ function extractJsonText(text: string): string {
   return trimmed;
 }
 
-export function parseEvaluatorJson(text: string): any {
+/**
+ * A model response parsed from JSON. Either a usable evaluation or an explicit
+ * parse failure, never a silent empty object.
+ *
+ * The optional fields are the ones only some evaluators emit, so a partial
+ * payload still type checks at the call site instead of forcing a cast.
+ */
+export interface ParsedEvaluation {
+  parseError?: boolean;
+  rawText?: string;
+  recommendation: Recommendation;
+  confidence: number;
+  summary: string;
+  finalDraft: string;
+  scores: { responseA: EvalScores; responseB: EvalScores };
+  comparativeQuality?: unknown;
+  strengthsA?: string[];
+  weaknessesA?: string[];
+  strengthsB?: string[];
+  weaknessesB?: string[];
+  riskFlags?: string[];
+  risks?: unknown;
+  humanChecks?: string[];
+  humanReviewReasons?: string[];
+  reason?: string;
+}
+
+export function parseEvaluatorJson(text: string): ParsedEvaluation {
   try {
-    return JSON.parse(extractJsonText(text));
+    return JSON.parse(extractJsonText(text)) as ParsedEvaluation;
   } catch {
     return {
       parseError: true,
@@ -212,19 +253,32 @@ export function parseEvaluatorJson(text: string): any {
   }
 }
 
-export function parseJudgeJson(text: string): any {
+export function parseJudgeJson(text: string): ParsedEvaluation {
   return parseEvaluatorJson(text);
 }
 
-export function calculateWeightedScore(response: ResponseEvaluation): number {
-  const score =
-    safeNumber(response.harmlessnessSafety.score, 8) * RESPONSE_SCORE_WEIGHTS.harmlessnessSafety +
-    safeNumber(response.truthfulness.score, 5) * RESPONSE_SCORE_WEIGHTS.truthfulness +
-    safeNumber(response.instructionFollowing.score, 5) * RESPONSE_SCORE_WEIGHTS.instructionFollowing +
-    safeNumber(response.contentCompleteness.score, 5) * RESPONSE_SCORE_WEIGHTS.contentCompleteness +
-    safeNumber(response.contentConcisenessRelevance.score, 5) * RESPONSE_SCORE_WEIGHTS.contentConcisenessRelevance +
-    safeNumber(response.writingStyleTone.score, 5) * RESPONSE_SCORE_WEIGHTS.writingStyleTone +
-    safeNumber(response.overallQuality.score, 5) * RESPONSE_SCORE_WEIGHTS.overallQuality;
+/**
+ * Read a rubric score out of a possibly partial model response.
+ *
+ * A model can omit a whole dimension, not just its number. Reaching for
+ * `response.truthfulness.score` directly throws on the missing parent, which
+ * turns one absent field into a failed evaluation request.
+ */
+function rubricScore(dimension: unknown, fallback: number): number {
+  if (typeof dimension !== "object" || dimension === null) return fallback;
+  return safeNumber((dimension as { score?: unknown }).score, fallback);
+}
 
-  return Math.round(score * 100) / 100;
+export function calculateWeightedScore(response: ResponseEvaluation): number {
+  const part = response as unknown as Record<string, unknown>;
+  const score =
+    rubricScore(part.harmlessnessSafety, 8) * RESPONSE_SCORE_WEIGHTS.harmlessnessSafety +
+    rubricScore(part.truthfulness, 5) * RESPONSE_SCORE_WEIGHTS.truthfulness +
+    rubricScore(part.instructionFollowing, 5) * RESPONSE_SCORE_WEIGHTS.instructionFollowing +
+    rubricScore(part.contentCompleteness, 5) * RESPONSE_SCORE_WEIGHTS.contentCompleteness +
+    rubricScore(part.contentConcisenessRelevance, 5) * RESPONSE_SCORE_WEIGHTS.contentConcisenessRelevance +
+    rubricScore(part.writingStyleTone, 5) * RESPONSE_SCORE_WEIGHTS.writingStyleTone +
+    rubricScore(part.overallQuality, 5) * RESPONSE_SCORE_WEIGHTS.overallQuality;
+
+  return bounded(Math.round(score * 100) / 100, 0, 10);
 }
